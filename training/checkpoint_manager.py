@@ -58,9 +58,10 @@ class CheckpointManager:
             if "numpy" in state:
                 np.random.set_state(state["numpy"])
             if "torch" in state:
-                torch.random.set_rng_state(state["torch"])
+                torch.random.set_rng_state(state["torch"].cpu())
             if "cuda" in state and torch.cuda.is_available():
-                torch.cuda.set_rng_state_all(state["cuda"])
+                cuda_states = [s.cpu() if isinstance(s, torch.Tensor) else s for s in state["cuda"]]
+                torch.cuda.set_rng_state_all(cuda_states)
         except Exception as e:
             log.warning(f"Could not cleanly restore RNG state: {e}")
 
@@ -174,14 +175,16 @@ class CheckpointManager:
         return None
 
     def load(self, path: str, model, optimizer=None, scheduler=None,
-             ema=None, early_stopping=None, device="cpu") -> Tuple[int, int, dict]:
+             ema=None, early_stopping=None, device=None) -> Tuple[int, int, dict]:
         """
         Load checkpoint into provided objects.
         Returns: (epoch, global_step, metrics)
         """
+        if device is None:
+            device = "cuda" if torch.cuda.is_available() else "cpu"
         log.info(f"Loading checkpoint: {path}")
         # Use map_location=device to load directly to the target device
-        ckpt = torch.load(path, map_location=device)
+        ckpt = torch.load(path, map_location=device, weights_only=False)
 
         model_ut = self._unwrap_model(model)
         model_ut.load_state_dict(ckpt["model"])

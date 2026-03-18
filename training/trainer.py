@@ -49,8 +49,8 @@ class Trainer:
 
     def _autocast(self):
         if self.use_bf16:
-            return autocast(dtype=torch.bfloat16)
-        return autocast(enabled=False)
+            return torch.amp.autocast('cuda', dtype=torch.bfloat16)
+        return torch.amp.autocast('cuda', enabled=False)
         
     def _install_signal_handlers(self, current_epoch: int):
         """Install SIGTERM handler for cluster preemption."""
@@ -63,7 +63,8 @@ class Trainer:
             )
             sys.exit(0)
         signal.signal(signal.SIGTERM, handler)
-        signal.signal(signal.SIGHUP, handler)
+        if hasattr(signal, 'SIGHUP'):
+            signal.signal(signal.SIGHUP, handler)
 
     def train_epoch(self, epoch: int) -> dict:
         self.model.train()

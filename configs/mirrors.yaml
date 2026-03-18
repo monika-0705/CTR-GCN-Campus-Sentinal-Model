@@ -1,3 +1,25 @@
+# Dataset annotation URLs with mirrors (tried in order)
+ava_train_v2_2:
+  - "https://research.google.com/ava/download/ava_train_v2.2.csv"
+  - "https://storage.googleapis.com/ava-dataset/ava_train_v2.2.csv"
+
+ava_val_v2_2:
+  - "https://research.google.com/ava/download/ava_val_v2.2.csv"
+  - "https://storage.googleapis.com/ava-dataset/ava_val_v2.2.csv"
+
+ava_action_list_v2_2:
+  - "https://research.google.com/ava/download/ava_action_list_v2.2_for_activitynet_2019.pbtxt"
+  - "https://storage.googleapis.com/ava-dataset/ava_action_list_v2.2_for_activitynet_2019.pbtxt"
+
+ava_kinetics_v1_0_tar:
+  - "https://s3.amazonaws.com/kinetics/700_2020/annotations/ava_kinetics_v1_0.tar.gz"
+
+ava_kinetics_train_v1_0:
+  - "https://storage.googleapis.com/deepmind-media/Datasets/ava_kinetics_v1_0/ava_kinetics_train_v1.0.csv"
+
+ava_kinetics_val_v1_0:
+  - "https://storage.googleapis.com/deepmind-media/Datasets/ava_kinetics_v1_0/ava_kinetics_val_v1.0.csv"
+
 # Mirror URLs for pretrained models (fallback sources)
 ctrgcn_url:
   - "https://github.com/Uason-Chen/CTR-GCN/releases/download/v1.0/kinetics_joint.pt"

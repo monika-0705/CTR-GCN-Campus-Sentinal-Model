@@ -15,7 +15,8 @@ def build_model(config) -> CTRGCNForAVA:
             log.warning(f"Pretrained checkpoint not found: {ckpt_path}. "
                         f"Building model from scratch.")
         else:
-            ckpt = torch.load(config.pretrained_ckpt, map_location="cpu",
+            device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+            ckpt = torch.load(config.pretrained_ckpt, map_location=device,
                               weights_only=False)
             pretrained_sd = ckpt.get("state_dict",
                             ckpt.get("model_state_dict", ckpt))
@@ -46,12 +47,16 @@ def build_model(config) -> CTRGCNForAVA:
         log.info("Backbone frozen. Unfreeze schedule will apply during training.")
 
     # torch.compile — ~20–30% throughput on Ada Lovelace
-    if config.use_compile and "cuda" in config.device:
+    # Note: disabled on Windows because Triton usually isn't present
+    import sys
+    if config.use_compile and "cuda" in config.device and sys.platform != "win32":
         try:
             model = torch.compile(model, mode=config.compile_mode)
             log.info("torch.compile enabled")
         except Exception as e:
             log.warning(f"torch.compile failed ({e}), continuing without it")
+    elif config.use_compile and sys.platform == "win32":
+        log.info("torch.compile disabled automatically on Windows (missing Triton support)")
 
     total  = sum(p.numel() for p in model.parameters())
     active = sum(p.numel() for p in model.parameters() if p.requires_grad)

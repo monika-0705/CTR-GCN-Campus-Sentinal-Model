@@ -49,7 +49,8 @@ def verify_ctrgcn(path: Path) -> bool:
     Load checkpoint, confirm it contains OpenPose-18 graph weights.
     Run a dummy forward pass: input (1,3,64,18,2) → output (1,400).
     """
-    ckpt = torch.load(path, map_location="cpu", weights_only=False)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    ckpt = torch.load(path, map_location=device, weights_only=False)
     state = ckpt.get("state_dict", ckpt.get("model_state_dict", ckpt))
 
     # Detect num_joints from adjacency matrix

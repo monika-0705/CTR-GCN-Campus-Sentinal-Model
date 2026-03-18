@@ -59,8 +59,9 @@ class VideoInference:
 
     def _load_model(self, ckpt_path: str, config):
         from models.model_factory import build_model
-
-        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
 
         # Update config from checkpoint metadata
         saved_cfg = ckpt.get("config", {})
@@ -96,8 +97,9 @@ class VideoInference:
 
     @torch.no_grad()
     def _simple_predict(self, x: torch.Tensor) -> torch.Tensor:
-        with torch.cuda.amp.autocast(dtype=torch.bfloat16):
-            logits = self.model(x.to(self.device))
+        device_type = "cuda" if "cuda" in str(self.device) else "cpu"
+        with torch.amp.autocast(device_type, dtype=torch.bfloat16) if device_type == "cuda" else torch.autocast(device_type, dtype=torch.bfloat16):
+            logits = self.model(x.to(self.device, non_blocking=True))
         return torch.sigmoid(logits)
 
     def run(self, video_path: str,

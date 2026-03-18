@@ -13,6 +13,16 @@ from data_pipeline.ava_dataset import AVADataset
 log = logging.getLogger("dataloader_factory")
 
 
+def _worker_init_fn(worker_id: int):
+    """
+    Each worker gets a unique seed derived from the global seed.
+    This function must be top-level to be picklable on Windows.
+    """
+    import random, numpy as np, torch
+    seed = torch.initial_seed() % (2**32 - 1)
+    random.seed(seed)
+    np.random.seed(seed)
+
 def create_dataloaders(config, class_registry=None):
     """
     Create train and val DataLoaders with stability guards.
@@ -28,20 +38,9 @@ def create_dataloaders(config, class_registry=None):
     train_ds = DS(config, split="train", class_registry=class_registry)
     val_ds   = DS(config, split="val",   class_registry=class_registry)
 
-    def worker_init_fn(worker_id: int):
-        """
-        Each worker gets a unique seed derived from the global seed.
-        Without this, all workers produce identical augmentation sequences.
-        """
-        import random, numpy as np
-        seed = config.seed + worker_id
-        random.seed(seed)
-        np.random.seed(seed)
-        torch.manual_seed(seed)
-
     base_kwargs = dict(
         pin_memory     = config.pin_memory,
-        worker_init_fn = worker_init_fn,
+        worker_init_fn = _worker_init_fn,
     )
 
     def _make_loader(dataset, batch_size, shuffle, drop_last):
@@ -58,17 +57,18 @@ def create_dataloaders(config, class_registry=None):
                 batch_size = batch_size,
                 shuffle    = shuffle,
                 drop_last  = drop_last,
-                timeout    = 120,   # raise if batch not ready in 2 min
+                timeout    = 120 if nw > 0 else 0,
                 **kwargs
             )
-            # Smoke test: try fetching one batch
-            _ = next(iter(loader))
+            # Smoke test: try fetching one batch if loader is not empty
+            if len(loader) > 0:
+                _ = next(iter(loader))
             return loader
 
         except Exception as e:
             if nw > 0:
                 log.warning(
-                    f"DataLoader with num_workers={nw} failed ({e}). "
+                    f"DataLoader with num_workers={nw} failed:\\n{e}\\n"
                     f"Falling back to num_workers=0."
                 )
                 kwargs["num_workers"] = 0

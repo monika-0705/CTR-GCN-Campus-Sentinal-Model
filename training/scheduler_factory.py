@@ -55,6 +55,8 @@ def build_scheduler(optimizer, config, steps_per_epoch: int,
                 f"Fast-forwarding OneCycleLR by {resume_global_step} steps..."
             )
             with torch.no_grad():
+                # Avoid "Detected call of `lr_scheduler.step()` before `optimizer.step()`" warning
+                optimizer.step()
                 for _ in range(resume_global_step):
                     sched.step()
             # Log where we landed

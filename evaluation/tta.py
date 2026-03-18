@@ -60,14 +60,15 @@ class TTAEvaluator:
         x: (N, C, T, V, M)
         Returns averaged sigmoid probabilities: (N, num_classes)
         """
-        x = x.to(self.device)
+        x = x.to(self.device, non_blocking=True)
         total_weight = 0.0
         total_probs  = None
 
         for aug_name in self.augmentations:
             aug_x = self._apply(x, aug_name)
 
-            with torch.cuda.amp.autocast(dtype=torch.bfloat16):
+            device_type = "cuda" if "cuda" in str(self.device) else "cpu"
+            with torch.amp.autocast(device_type, dtype=torch.bfloat16) if device_type == "cuda" else torch.autocast(device_type, dtype=torch.bfloat16):
                 logits = self.model(aug_x)
             probs = torch.sigmoid(logits)   # (N, num_classes)
 

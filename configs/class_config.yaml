@@ -1,20 +1,84 @@
-# AVA is MULTI-LABEL — a person can have several simultaneous actions.
-# Select a subset of the 80 AVA classes for this project.
+# AVA is MULTI-LABEL
 target_classes:
-  - {id: 5,  name: "dance",             category: "movement"}
-  - {id: 11, name: "run/jog",           category: "movement"}
-  - {id: 14, name: "walk",              category: "movement"}
-  - {id: 17, name: "eat",               category: "object"}
-  - {id: 20, name: "drink",             category: "object"}
-  - {id: 49, name: "hand shake",        category: "interaction"}
-  - {id: 50, name: "hug (a person)",    category: "interaction"}
-  - {id: 52, name: "kick (a person)",   category: "interaction"}
-  - {id: 63, name: "punch/slap",        category: "interaction"}
-  - {id: 74, name: "push (a person)",   category: "interaction"}
-  - {id: 1,  name: "bend/bow",          category: "pose"}
-  - {id: 4,  name: "crouch/kneel",      category: "pose"}
-  - {id: 41, name: "ride (bike/horse)", category: "object"}
-  - {id: 68, name: "smoke",             category: "object"}
-  - {id: 80, name: "use a computer",    category: "object"}
+  - {id: 1, name: "bend/bow (at the waist)", category: "pose"}
+  - {id: 2, name: "crawl", category: "movement"}
+  - {id: 3, name: "crouch/kneel", category: "pose"}
+  - {id: 4, name: "dance", category: "movement"}
+  - {id: 5, name: "fall down", category: "movement"}
+  - {id: 6, name: "get up", category: "movement"}
+  - {id: 7, name: "jump/leap", category: "movement"}
+  - {id: 8, name: "lie/sleep", category: "movement"}
+  - {id: 9, name: "martial art", category: "movement"}
+  - {id: 10, name: "run/jog", category: "movement"}
+  - {id: 11, name: "sit", category: "movement"}
+  - {id: 12, name: "stand", category: "movement"}
+  - {id: 13, name: "swim", category: "movement"}
+  - {id: 14, name: "walk", category: "movement"}
+  - {id: 15, name: "answer phone", category: "object"}
+  - {id: 16, name: "brush teeth", category: "object"}
+  - {id: 17, name: "carry/hold (an object)", category: "object"}
+  - {id: 18, name: "catch (an object)", category: "object"}
+  - {id: 19, name: "chop", category: "object"}
+  - {id: 20, name: "climb (e.g., a mountain)", category: "object"}
+  - {id: 21, name: "clink glass", category: "object"}
+  - {id: 22, name: "close (e.g., a door, a box)", category: "object"}
+  - {id: 23, name: "cook", category: "object"}
+  - {id: 24, name: "cut", category: "object"}
+  - {id: 25, name: "dig", category: "object"}
+  - {id: 26, name: "dress/put on clothing", category: "object"}
+  - {id: 27, name: "drink", category: "object"}
+  - {id: 28, name: "drive (e.g., a car, a truck)", category: "object"}
+  - {id: 29, name: "eat", category: "object"}
+  - {id: 30, name: "enter", category: "object"}
+  - {id: 31, name: "exit", category: "object"}
+  - {id: 32, name: "extract", category: "object"}
+  - {id: 33, name: "fishing", category: "object"}
+  - {id: 34, name: "hit (an object)", category: "object"}
+  - {id: 35, name: "kick (an object)", category: "object"}
+  - {id: 36, name: "lift/pick up", category: "object"}
+  - {id: 37, name: "listen (e.g., to music)", category: "object"}
+  - {id: 38, name: "open (e.g., a window, a car door)", category: "object"}
+  - {id: 39, name: "paint", category: "object"}
+  - {id: 40, name: "play board game", category: "object"}
+  - {id: 41, name: "play musical instrument", category: "object"}
+  - {id: 42, name: "play with pets", category: "object"}
+  - {id: 43, name: "point to (an object)", category: "object"}
+  - {id: 44, name: "press", category: "object"}
+  - {id: 45, name: "pull (an object)", category: "object"}
+  - {id: 46, name: "push (an object)", category: "object"}
+  - {id: 47, name: "put down", category: "object"}
+  - {id: 48, name: "read", category: "object"}
+  - {id: 49, name: "ride (e.g., a bike, a car, a horse)", category: "object"}
+  - {id: 50, name: "row boat", category: "object"}
+  - {id: 51, name: "sail boat", category: "object"}
+  - {id: 52, name: "shoot", category: "object"}
+  - {id: 53, name: "shovel", category: "object"}
+  - {id: 54, name: "smoke", category: "object"}
+  - {id: 55, name: "stir", category: "object"}
+  - {id: 56, name: "take a photo", category: "object"}
+  - {id: 57, name: "text on/look at a cellphone", category: "object"}
+  - {id: 58, name: "throw", category: "object"}
+  - {id: 59, name: "touch (an object)", category: "object"}
+  - {id: 60, name: "turn (e.g., a screwdriver)", category: "object"}
+  - {id: 61, name: "watch (e.g., TV)", category: "object"}
+  - {id: 62, name: "work on a computer", category: "object"}
+  - {id: 63, name: "write", category: "object"}
+  - {id: 64, name: "fight/hit (a person)", category: "interaction"}
+  - {id: 65, name: "give/serve (an object) to (a person)", category: "interaction"}
+  - {id: 66, name: "grab (a person)", category: "interaction"}
+  - {id: 67, name: "hand clap", category: "interaction"}
+  - {id: 68, name: "hand shake", category: "interaction"}
+  - {id: 69, name: "hand wave", category: "interaction"}
+  - {id: 70, name: "hug (a person)", category: "interaction"}
+  - {id: 71, name: "kick (a person)", category: "interaction"}
+  - {id: 72, name: "kiss (a person)", category: "interaction"}
+  - {id: 73, name: "lift (a person)", category: "interaction"}
+  - {id: 74, name: "listen to (a person)", category: "interaction"}
+  - {id: 75, name: "play with kids", category: "interaction"}
+  - {id: 76, name: "push (another person)", category: "interaction"}
+  - {id: 77, name: "sing to (e.g., self, a person, a group)", category: "interaction"}
+  - {id: 78, name: "take (an object) from (a person)", category: "interaction"}
+  - {id: 79, name: "talk to (e.g., self, a person, a group)", category: "interaction"}
+  - {id: 80, name: "watch (a person)", category: "interaction"}
 
 test_mode_classes: ["eat", "drink", "walk"]

@@ -104,7 +104,8 @@ def _run_audit_if_available(config, class_registry):
     try:
         from utils.dataset_auditor import DatasetAuditor, AuditError
         auditor = DatasetAuditor()
-        annotation_dir = str(Path(config.data_dir) / "annotations")
+        dataset = getattr(config, 'dataset', 'ava_kinetics')
+        annotation_dir = str(Path(config.data_dir) / "processed" / dataset / "skeletons")
         min_quality = getattr(config, "min_quality", 0.30)
         auditor.audit(annotation_dir, class_registry, min_quality)
     except AuditError as e:

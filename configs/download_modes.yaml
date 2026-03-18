@@ -1,0 +1,40 @@
+modes:
+  youtube_trimmed:
+    description: "YouTube DASH trimmed clips only. Non-trimmable = replace."
+    sources: ["youtube_trimmed"]
+    on_non_trimmable: "replace"
+    allow_full_download: false
+    expected_clip_mb: 15
+    disk_safe: true
+
+  youtube_all:
+    description: "YouTube any format. Downloads full video if needed."
+    sources: ["youtube_trimmed", "youtube_full"]
+    on_non_trimmable: "download_and_trim"
+    allow_full_download: true
+    expected_clip_mb: 500
+    disk_safe: false
+
+  s3_only:
+    description: "Kinetics S3 pre-cut clips only."
+    sources: ["kinetics_s3"]
+    on_non_trimmable: "n/a"
+    allow_full_download: false
+    expected_clip_mb: 15
+    disk_safe: true
+
+  hybrid:
+    description: "YT trimmed → Wayback → S3. Falls back to full download."
+    sources: ["youtube_trimmed", "wayback", "kinetics_s3", "youtube_full"]
+    on_non_trimmable: "download_and_trim"
+    allow_full_download: true
+    expected_clip_mb: 200
+    disk_safe: false
+
+  hybrid_safe:
+    description: "YT trimmed → S3 only. No full downloads ever."
+    sources: ["youtube_trimmed", "kinetics_s3"]
+    on_non_trimmable: "replace"
+    allow_full_download: false
+    expected_clip_mb: 15
+    disk_safe: true

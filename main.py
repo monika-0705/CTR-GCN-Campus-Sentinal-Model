@@ -13,7 +13,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--mode", required=True,
         choices=["download", "annotate", "train", "evaluate",
                  "full_pipeline", "test_run", "status", "export",
-                 "infer", "audit", "registry"],
+                 "infer", "audit", "registry", "stream_annotate"],
         help=(
             "Pipeline stage to run.\n"
             "  download      : download videos for selected classes only\n"
@@ -115,6 +115,27 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--threshold",   type=float, default=0.3,
                    help="Action prediction threshold (default: 0.3)")
 
+    # ── Stream Annotate Options ───────────────────────────────────────────
+    stream = p.add_argument_group("Stream Annotate Options")
+    stream.add_argument(
+        "--download_mode",
+        choices=[
+            "youtube_trimmed",
+            "youtube_all",
+            "s3_only",
+            "hybrid",
+            "hybrid_safe",
+        ],
+        default="hybrid_safe",
+        help="Download strategy"
+    )
+    stream.add_argument("--max_per_class", type=int, default=2000)
+    stream.add_argument("--download_workers", type=int, default=4)
+    stream.add_argument("--annotate_workers", type=int, default=2)
+    stream.add_argument("--skip_s3", action="store_true")
+    stream.add_argument("--quality", type=int, default=480, choices=[240, 360, 480, 720])
+    stream.add_argument("--resume", action="store_true", default=True)
+
     # ── System ────────────────────────────────────────────────────────────
     p.add_argument("--config",     default="configs/base_config.yaml")
     p.add_argument("--device",     default="cuda:0")
@@ -126,6 +147,28 @@ def build_parser() -> argparse.ArgumentParser:
 
     return p
 
+
+
+def _remove_s3(mode: str) -> str:
+    mapping = {
+        "s3_only":    "youtube_trimmed",
+        "hybrid":     "youtube_all",
+        "hybrid_safe": "youtube_trimmed",
+    }
+    return mapping.get(mode, mode)
+
+def _print_mode_summary(cfg: dict, class_names: list = None):
+    mode = cfg.get("download_mode", "hybrid_safe")
+    print(f"\n{'='*60}")
+    print(f"  Download Mode : {mode}")
+    if class_names:
+        print(f"  Classes       : {class_names}")
+    print(f"  Class IDs     : {cfg.get('target_class_ids', [])}")
+    print(f"  Max/class     : {cfg.get('max_per_class', 2000)}")
+    print(f"  DL workers    : {cfg.get('download_workers', 4)}")
+    print(f"  Ann workers   : {cfg.get('annotate_workers', 2)}")
+    print(f"  Quality       : {cfg.get('video_quality', 480)}p")
+    print(f"{'='*60}\n")
 
 def main():
     parser = build_parser()
@@ -139,6 +182,34 @@ def main():
     log.info(f"Selected {selected.num_classes} classes: "
              f"{selected.class_names}")
 
+    if args.mode == "stream_annotate":
+        import yaml
+        from utils.db_manager     import DBManager
+        from scripts.stream_pipeline import StreamPipeline
+
+        with open("configs/stream_config.yaml", "r") as f:
+            raw_cfg = yaml.safe_load(f)
+        cfg = raw_cfg.get("pipeline", raw_cfg)
+
+        cfg["target_class_ids"]  = selected.class_ids
+        cfg["target_class_names"]= selected.class_names
+        cfg["download_mode"]     = args.download_mode
+        cfg["max_per_class"]     = args.max_per_class
+        cfg["download_workers"]  = args.download_workers
+        cfg["annotate_workers"]  = args.annotate_workers
+        cfg["video_quality"]     = args.quality
+
+        if args.skip_s3:
+            cfg["download_mode"] = _remove_s3(cfg["download_mode"])
+            print("[Config] S3 disabled by --skip_s3")
+
+        _print_mode_summary(cfg, class_names=selected.class_names)
+
+        db       = DBManager(cfg["db_path"])
+        pipeline = StreamPipeline(cfg, db)
+        pipeline.run()
+        return
+
     # ── 2. Build config with selected classes ─────────────────────────────
     from utils.config_loader import load_config, apply_class_selection
     config = load_config(args.config)
@@ -150,6 +221,15 @@ def main():
 
     # ── 3. Resolve which stages to run ───────────────────────────────────
     from utils.stage_resolver import resolve_stages
+    import torch
+
+    # Optimize GPU usage if possible
+    if torch.cuda.is_available():
+        if getattr(config, "cudnn_benchmark", True):
+            torch.backends.cudnn.benchmark = True
+        torch.backends.cudnn.allow_tf32 = True
+        torch.backends.cuda.matmul.allow_tf32 = True
+
     stages = resolve_stages(args)
     log.info(f"Stages to run: {stages}")
 

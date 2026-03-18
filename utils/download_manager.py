@@ -81,6 +81,75 @@ def _trim_video(src: Path, dest: Path,
         return False
 
 
+def download_with_mirror_fallback(urls: List[str], dest: Path, 
+                                  max_retries: int = 3,
+                                  initial_wait: int = 2,
+                                  max_wait: int = 60) -> bool:
+    """
+    Download file with mirror fallback.
+    
+    Tries each URL in sequence. Only moves to next URL after retries exhausted.
+    Returns True on first successful download, False only after all URLs
+    and all retries have been exhausted.
+    
+    Parameters
+    ----------
+    urls : List[str]
+        Mirror URLs to try in order
+    dest : Path
+        Destination file path
+    max_retries : int
+        Retries per URL
+    initial_wait : int
+        Initial backoff wait (seconds)
+    max_wait : int
+        Maximum backoff wait (seconds)
+    
+    Returns
+    -------
+    bool
+        True if download succeeded, False if all mirrors exhausted
+    """
+    import requests
+    
+    if not urls:
+        log.error("No URLs provided for download")
+        return False
+    
+    for url_idx, url in enumerate(urls, 1):
+        wait = initial_wait
+        for attempt in range(max_retries):
+            try:
+                log.info(f"Downloading [{url_idx}/{len(urls)}] attempt {attempt+1}/{max_retries}: {url}")
+                r = requests.get(url, timeout=120)
+                
+                # Fatal HTTP errors — skip this URL, try next mirror
+                if r.status_code in (404, 403, 401):
+                    log.warning(f"HTTP {r.status_code} for {url} — trying next mirror")
+                    break  # Move to next URL
+                
+                r.raise_for_status()
+                dest.write_bytes(r.content)
+                log.info(f"Successfully downloaded: {url}")
+                return True
+                
+            except requests.RequestException as e:
+                if attempt < max_retries - 1:
+                    log.warning(f"Attempt {attempt+1}/{max_retries} failed: {e}")
+                    log.info(f"Retrying in {wait}s...")
+                    time.sleep(wait)
+                    wait = min(wait * 2, max_wait)
+                else:
+                    log.warning(f"All {max_retries} attempts failed for {url}")
+                    break  # Move to next mirror
+            except Exception as e:
+                log.warning(f"Unexpected error for {url}: {e}")
+                break  # Move to next mirror
+    
+    log.error(f"Failed to download from all {len(urls)} mirrors")
+    return False
+
+
 class YouTubeSource:
     """yt-dlp download source with timeout and error handling."""
 

@@ -83,7 +83,7 @@ def test_tta_differs_from_single_forward():
     tta_probs = tta.predict(x)
 
     # TTA should give different results from single forward
-    assert not torch.allclose(single, tta_probs, atol=1e-4)
+    assert not torch.allclose(single.float(), tta_probs.float(), atol=1e-4)
 
 
 def test_tta_subset_augmentations():

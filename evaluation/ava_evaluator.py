@@ -45,9 +45,10 @@ class AVAEvaluator:
             checkpoint_path = str(best_paths[-1])
 
         log.info(f"Evaluating checkpoint: {checkpoint_path}")
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
         # Load model
-        ckpt = torch.load(checkpoint_path, map_location="cpu",
+        ckpt = torch.load(checkpoint_path, map_location=device,
                           weights_only=False)
         self.cfg.num_classes = ckpt.get("num_classes", self.reg.num_classes)
 

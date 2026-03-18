@@ -111,7 +111,8 @@ def setup_training_run(config, class_registry, phase_name: str,
 
     if resume_path and resume_path.exists():
         # Load header to check compatibility before loading weights
-        ckpt = torch.load(resume_path, map_location="cpu")
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        ckpt = torch.load(resume_path, map_location=device, weights_only=False)
         saved_config = ckpt.get("config", {})
         
         # Only check compatibility if resuming same phase (has checkpoint metadata)

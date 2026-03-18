@@ -46,7 +46,9 @@ class WeightedBCELoss(nn.Module):
             logits, targets.float(), pos_weight=self.pos_weight)
 
 
-def build_loss(config, train_dataset=None, device="cuda"):
+def build_loss(config, train_dataset=None, device=None):
+    if device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if config.loss_type == "asymmetric":
         return AsymmetricLoss(
             gamma_neg = config.asymmetric_gamma_neg,
@@ -57,7 +59,7 @@ def build_loss(config, train_dataset=None, device="cuda"):
         pw = None
         if train_dataset is not None:
             # CRITICAL: move pos_weight to same device as model
-            pw = train_dataset.get_class_pos_weights().to(device)
+            pw = train_dataset.get_class_pos_weights().to(device, non_blocking=True)
         return WeightedBCELoss(pos_weight=pw)
     else:
         raise ValueError(f"Unknown loss_type: {config.loss_type}")

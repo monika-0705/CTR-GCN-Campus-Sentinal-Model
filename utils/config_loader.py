@@ -3,8 +3,48 @@ Load YAML configs, apply inheritance, validate, produce a typed dataclass.
 """
 from dataclasses import dataclass, field, asdict
 from typing import List, Optional, Dict
+from pathlib import Path
 import yaml, logging
 log = logging.getLogger("config_loader")
+
+# Global mirrors cache (loaded once)
+_MIRRORS_CACHE: Optional[Dict] = None
+
+
+def load_mirrors(mirrors_path: str = "configs/mirrors.yaml") -> Dict:
+    """
+    Load mirror URLs from YAML file for dataset and model fallbacks.
+    Cached globally to avoid repeated file I/O.
+    
+    Returns dict mapping URL key -> list of mirror URLs.
+    """
+    global _MIRRORS_CACHE
+    if _MIRRORS_CACHE is not None:
+        return _MIRRORS_CACHE
+    
+    mirrors_file = Path(mirrors_path)
+    if not mirrors_file.exists():
+        log.warning(f"Mirrors file not found: {mirrors_path}")
+        return {}
+    
+    with open(mirrors_file) as f:
+        mirrors = yaml.safe_load(f) or {}
+    
+    _MIRRORS_CACHE = mirrors
+    return mirrors
+
+
+def get_mirror_urls(key: str, mirrors_path: str = "configs/mirrors.yaml") -> List[str]:
+    """
+    Get list of mirror URLs for a given key (e.g., 'ava_train_v2_2').
+    Returns empty list if key not found.
+    """
+    mirrors = load_mirrors(mirrors_path)
+    urls = mirrors.get(key, [])
+    if not urls:
+        log.warning(f"No mirrors found for key: {key}")
+    return urls if isinstance(urls, list) else [urls]
+
 
 @dataclass
 class TrainingConfig:

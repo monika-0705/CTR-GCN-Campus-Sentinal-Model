@@ -32,7 +32,8 @@ def export(config, checkpoint_path: str = None):
     log.info(f"Exporting from: {checkpoint_path}")
 
     # Load checkpoint
-    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
     num_classes = ckpt.get("num_classes", config.num_classes)
     # Try metadata key
     meta = ckpt.get("metadata", {})

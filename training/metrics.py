@@ -17,7 +17,7 @@ class MultiLabelMetrics:
         self._targets : List[np.ndarray] = []
 
     def update(self, logits: torch.Tensor, targets: torch.Tensor):
-        probs = torch.sigmoid(logits).detach().cpu().numpy()
+        probs = torch.sigmoid(logits).detach().cpu().to(torch.float32).numpy()
         self._logits.append(probs)
         self._targets.append(targets.detach().cpu().numpy())
 
